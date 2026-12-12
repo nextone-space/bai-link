@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { AiSettingsButton } from "./AiSettings";
 import { findFolder, useManifest } from "../lib/content";
 
 export const Logo = () => (
@@ -14,6 +15,7 @@ export function Header({ children, teacher }: { children?: ReactNode; teacher?: 
     <header className="hdr">
       <div className="hdr-l"><Logo />{teacher && <span className="pill amber">Giáo viên</span>}</div>
       {children}
+      <AiSettingsButton />
     </header>
   );
 }

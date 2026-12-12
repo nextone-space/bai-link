@@ -5,10 +5,13 @@ import Review from "./routes/Review";
 import Grade from "./routes/Grade";
 import Keys from "./routes/Keys";
 import Guide from "./routes/Guide";
+import { AiSettingsDialog } from "./components/AiSettings";
 import { Header } from "./components/Shell";
 
 export default function App() {
   return (
+    <>
+    <AiSettingsDialog />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/f/*" element={<Home />} />
@@ -19,5 +22,6 @@ export default function App() {
       <Route path="/keys" element={<Keys />} />
       <Route path="*" element={<div className="page"><Header /><main className="main"><h1>Không tìm thấy trang</h1></main></div>} />
     </Routes>
+    </>
   );
 }
