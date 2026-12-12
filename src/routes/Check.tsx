@@ -68,8 +68,8 @@ function Preview({ r }: { r: Report }) {
   const onChange = useCallback((id: string, v: unknown) => { setAns((a) => ({ ...a, [id]: v })); setRes(null); }, []);
   const canKey = ex.answerMode !== "hashed";
   return (
-    <section className="panel">
-      <div className="row wrap-r"><h2 className="grow">Xem trước</h2>
+    <section className="panel preview">
+      <div className="row wrap-r preview-h"><h2 className="grow">Xem trước</h2>
         <div className="tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "try"} className={tab === "try" ? "on" : ""} onClick={() => setTab("try")}>Làm thử như người học</button>
           <button type="button" role="tab" aria-selected={tab === "key"} className={tab === "key" ? "on" : ""} disabled={!canKey} onClick={() => setTab("key")}>Xem đáp án &amp; lời giải</button>
@@ -104,17 +104,20 @@ export default function Check() {
 
   return (
     <div className="page"><Header teacher><TeacherNav /></Header>
-      <main className="main">
+      <main className="main wide">
         <div className="titlebar"><div><h1>Kiểm tra file bài tập</h1>
           <p className="muted">Tải lên một file <code>.md</code> hoặc <code>.html</code> để kiểm tra lỗi định dạng, chấm thử và xem trước. Mọi thứ chạy ngay trong trình duyệt, file không được gửi tới máy chủ nào.</p></div></div>
 
         <section className={"panel drop" + (drag ? " over" : "")} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); void pick(e.dataTransfer.files[0]); }}>
-          <p><b>Kéo thả file vào đây</b> hoặc</p>
-          <div className="row"><button type="button" className="btn primary" onClick={() => input.current?.click()}>Chọn file…</button>
-            <input ref={input} type="file" accept=".md,.html,.htm,text/markdown,text/html" hidden aria-label="Chọn file bài tập" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} /></div>
+          <button type="button" className="btn primary" onClick={() => input.current?.click()}>Chọn file…</button>
+          <input ref={input} type="file" accept=".md,.html,.htm,text/markdown,text/html" hidden aria-label="Chọn file bài tập" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+          <span className="grow">{r ? <>Đang kiểm tra: <b>{r.name}</b></> : <>hoặc <b>kéo thả</b> file .md / .html vào đây</>}</span>
+          {r && <span className="muted small">Chọn file khác để thay thế</span>}
         </section>
 
+        <div className="check-grid">
+          <div className="check-l">
         {busy && <p className="muted">Đang kiểm tra…</p>}
         {r && !busy && (
           <>
@@ -154,13 +157,12 @@ export default function Check() {
             <details className="panel" open={errors.length > 0}><summary><b>Mã nguồn</b> <span className="muted small">({r.text.split("\n").length} dòng{errors.length ? ", dòng lỗi được tô đỏ" : ""})</span></summary>
               <Source text={r.text} bad={new Set(errors.map((e) => e.line))} /></details>
 
-            {ex && <Preview key={ex.hash} r={r} />}
           </>
         )}
 
         <section className="panel">
           <h2>Bài mẫu</h2>
-          <p className="muted">Xem, tải về để sửa thành bài của bạn, hoặc mở thẳng trong trình kiểm tra ở trên.</p>
+          <p className="muted">Xem, tải về để sửa thành bài của bạn, hoặc kiểm tra thẳng (kết quả hiện ở bên phải).</p>
           <div className="samples">{SAMPLES.map((s) => (
             <div key={s.file} className="sample">
               <div className="grow"><b>{s.title}</b><div className="muted small">{s.desc}</div><code className="small">{s.file}</code></div>
@@ -172,6 +174,16 @@ export default function Check() {
               {view?.file === s.file && <div className="sample-src"><Source text={view.text} bad={new Set()} /></div>}
             </div>))}</div>
         </section>
+          </div>
+          <aside className="check-r" aria-label="Xem trước">
+            {ex ? <Preview key={ex.hash} r={r!} /> : (
+              <section className="panel preview-empty">
+                <h2>Xem trước</h2>
+                <p className="muted">{r ? (busy ? "Đang kiểm tra…" : "Chưa xem trước được vì file còn lỗi. Sửa các lỗi ở bên trái rồi tải lại file.") : "Sau khi tải file lên, bài sẽ hiện ở đây để làm thử và xem đáp án. Chưa có file? Thử một bài mẫu ở danh sách bên trái."}</p>
+              </section>
+            )}
+          </aside>
+        </div>
       </main>
     </div>
   );
