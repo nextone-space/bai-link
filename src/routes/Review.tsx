@@ -92,6 +92,7 @@ function ReviewView({ r }: { r: Reviewed }) {
           <p className="muted">Phiên bản {sub.ev} · {fmtScore(res.autoMax + res.manualMax)} điểm{res.manualMax ? `, trong đó ${fmtScore(res.manualMax)} điểm chấm tay` : ""}</p>
         </div>
         <div className="stats">
+          <button type="button" className="btn no-print" onClick={() => window.print()} title="Chọn “Lưu thành PDF” để xuất PDF">In / Xuất PDF</button>
           <div className="stat"><b>{fmtScore(res.autoScore + manualSum)}</b><span>Tổng điểm{graded < res.manualIds.length ? ` (còn ${res.manualIds.length - graded} câu chưa chấm)` : ""}</span></div>
         </div>
       </div>

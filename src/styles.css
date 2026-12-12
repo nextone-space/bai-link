@@ -146,3 +146,16 @@ section h2{margin-bottom:12px}
 .chat-share{cursor:pointer;font:inherit;font-size:13px}.chat-share.on{background:var(--pri-bg);border-color:var(--pri);color:var(--pri-d);font-weight:600}
 .chat-peek{flex-basis:100%;margin:0;max-height:110px;overflow:auto;white-space:pre-wrap;font-size:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px}
 .chat-work + .chat-in{border-top:0}
+.ai-help .actions{margin-top:4px}.ai-help p{margin:0}
+@page{margin:14mm}
+@media print{
+  .hdr,.side,.tree,.chat,.chat-fab,.checkbar,.bottom-submit,.actions,.no-print,.ai-panel,.msg.info,details.hint,.toast{display:none!important}
+  body{background:#fff;font-size:12pt}.page{min-height:0}.body{display:block}
+  .main{max-width:none;padding:0;gap:12px}.main.narrow{max-width:none}
+  .panel,.qcard,.card{break-inside:avoid;box-shadow:none;border-color:#888}.qcard{border-radius:0}
+  .field,.blank{border:0;border-bottom:1px solid #000;border-radius:0;background:none;box-shadow:none}
+  textarea.field{height:auto;min-height:70px;resize:none;field-sizing:content;border:1px solid #888}
+  a{color:inherit;text-decoration:none}.chip{border:0;padding:0 8px 0 0;background:none}.html-ex{border:0}
+  .guide .md pre{white-space:pre-wrap}
+}
+@media print{::placeholder{color:transparent!important}}

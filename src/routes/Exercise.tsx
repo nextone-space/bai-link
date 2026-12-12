@@ -85,6 +85,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
     <Header>
       <Crumbs path={parentPath(ex.path)} last={ex.title} />
       {view === "work" && !submitted && <div className="saved" role="status">{savedAt ? `✓ Đã lưu tự động lúc ${savedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : "Tự lưu khi em làm bài"}</div>}
+      <button type="button" className="btn ghost" onClick={() => window.print()} title="Mở hộp thoại in; chọn “Lưu thành PDF” để xuất PDF">In / Xuất PDF</button>
       {submitted ? <span className="pill gray">Đã nộp, bài đã khoá</span> : <button type="button" className="btn primary" onClick={submit}>Nộp bài</button>}
     </Header>
   );

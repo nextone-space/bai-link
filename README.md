@@ -20,7 +20,7 @@ Website tĩnh, không backend: người dạy thêm file `.md` / `.html` vào `c
 
 ## Soạn bài
 
-Hướng dẫn đầy đủ về định dạng bài học nằm ngay trong app tại **`/guide`** (nguồn: [`src/routes/guide.md`](src/routes/guide.md)). Sửa file đó để cập nhật trang hướng dẫn. Trang gồm: cấu trúc thư mục, front matter, 7 loại câu hỏi, bài HTML + SDK, tự kiểm tra, các mức bảo mật đáp án, quy trình `new` / `bump` / `build` và định dạng link nộp bài.
+Hướng dẫn đầy đủ về định dạng bài học nằm ngay trong app tại **`/guide`** (nguồn: [`public/guide.md`](public/guide.md), cũng phục vụ tại `/guide.md` để tải về hoặc đưa cho AI). Sửa file đó để cập nhật trang hướng dẫn. Trang gồm: cấu trúc thư mục, front matter, 7 loại câu hỏi, bài HTML + SDK, tự kiểm tra, các mức bảo mật đáp án, quy trình `new` / `bump` / `build` và định dạng link nộp bài.
 
 Bắt đầu nhanh:
 
