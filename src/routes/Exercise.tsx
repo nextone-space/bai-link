@@ -10,18 +10,28 @@ import { Md } from "../components/Md";
 import { Tree } from "../components/Tree";
 import { ChatPanel } from "../components/ChatPanel";
 import type { Exercise, Submission } from "../engine/schema";
-import { attemptStatus, readHistory, useAttempt } from "../lib/attempt";
+import { attemptStatus, deleteHistory, readHistory, useAttempt } from "../lib/attempt";
 import { baseDir, loadExercise, parentPath, useAsync, useManifest, findFolder } from "../lib/content";
 
 function PastAttempts({ ex }: { ex: Exercise }) {
-  const list = readHistory(ex.id, ex.version);
+  const [list, setList] = useState(() => readHistory(ex.id, ex.version));
   if (!list.length) return null;
+  const del = (t1?: number) => {
+    if (!confirm(t1 === undefined ? "Xoá toàn bộ các lần làm trước của bài này khỏi trình duyệt? Không khôi phục được." : "Xoá lần làm này khỏi trình duyệt? Không khôi phục được.")) return;
+    deleteHistory(ex.id, ex.version, t1); setList(readHistory(ex.id, ex.version));
+  };
   return (
     <section className="panel" aria-label="Các lần làm trước">
-      <h2>Các lần làm trước</h2>
+      <div className="row wrap-r"><h2 className="grow">Các lần làm trước</h2>
+        <button type="button" className="btn ghost danger-t" onClick={() => del()}>Xoá tất cả</button></div>
+      <p className="muted small">Lưu trong trình duyệt này, không tự hết hạn (tối đa 10 lần gần nhất) cho đến khi em xoá hoặc xoá dữ liệu trình duyệt.</p>
       {list.map((h, i) => (
         <details key={h.t1}>
           <summary>Lần nộp lúc {fmtTime(h.t1)} · {h.answered}/{h.total} câu đã làm</summary>
+          <div className="actions" style={{ margin: "8px 0" }}>
+            <a className="btn primary" href={"/r#" + h.payload} target="_blank" rel="noreferrer noopener">Mở xem lại bài đã làm ↗</a>
+            <button type="button" className="btn danger-t" onClick={() => del(h.t1)}>Xoá lần này</button>
+          </div>
           <SubmitPanel payload={h.payload} submitTo={ex.submitTo} title={ex.title + (i ? ` (lần trước ${i + 1})` : " (lần trước)")} />
         </details>
       ))}
