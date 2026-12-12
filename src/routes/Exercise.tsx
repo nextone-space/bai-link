@@ -7,6 +7,7 @@ import { SubmitPanel } from "../components/SubmitPanel";
 import { encodeSubmission } from "../engine/codec";
 import { fmtScore, grade, isBlank, type GradeResult } from "../engine/grade";
 import { Md } from "../components/Md";
+import { Tree } from "../components/Tree";
 import { ChatPanel } from "../components/ChatPanel";
 import type { Exercise, Submission } from "../engine/schema";
 import { attemptStatus, useAttempt } from "../lib/attempt";
@@ -123,21 +124,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
   return (
     <div className="page">{header}
       <div className="body">
-        <aside className="side" aria-label="Các bài trong chương">
-          <div className="side-h">{folder?.title ?? "Danh sách bài"}</div>
-          {siblings.map((s) => {
-            if (s.type !== "exercise") return null;
-            const st = attemptStatus(s.id, s.version, s.questions); const cur = s.id === ex.id;
-            return (
-              <Link key={s.id} to={"/ex/" + s.path} className={"side-i ex" + (cur ? " cur" : "")} aria-current={cur ? "page" : undefined}>
-                <span className={"dot " + (st.state === "done" ? "done" : cur ? "cur" : "")} aria-hidden="true" />
-                <span className="grow">{s.title}</span>
-                {st.state === "done" ? <small className="green-t">Đã nộp</small> : cur ? <small>Đang làm</small> : null}
-              </Link>
-            );
-          })}
-          <div className="side-note">Bài làm được lưu trên trình duyệt này. Tải lại trang không mất bài.</div>
-        </aside>
+        <Tree current={ex.path} />
         <main className="main">
           <div className="title-block">
             <h1>{ex.title}</h1>
