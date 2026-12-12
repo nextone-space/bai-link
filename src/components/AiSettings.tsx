@@ -29,7 +29,6 @@ function Form({ onDone }: { onDone: () => void }) {
         <input className="field mono" list="ai-models" value={s.models[p.id] ?? p.defaultModel} onChange={(e) => s.setModel(p.id, e.target.value)} spellCheck={false} />
         <datalist id="ai-models">{p.models.map((m) => <option key={m} value={m} />)}</datalist>
       </label>
-      <label className="chk"><input type="checkbox" checked={s.sendAnswers} onChange={(e) => s.setSendAnswers(e.target.checked)} />Người học: gửi kèm bài làm hiện tại khi hỏi trợ lý</label>
       <details className="chat-guide">
         <summary>Cách lấy API key {name}</summary>
         <ol>{p.keySteps.map((t, i) => <li key={i}>{t}</li>)}</ol>

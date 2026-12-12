@@ -1,17 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Exercise } from "../engine/schema";
 import { Md } from "./Md";
-import { buildSystemPrompt, suggestions } from "../lib/chat/context";
+import { buildSystemPrompt, buildWorkSnapshot, suggestions, wrapWork } from "../lib/chat/context";
 import { getProvider, type ChatMsg } from "../lib/chat/providers";
 import { loadHistory, saveHistory, useChatSettings } from "../lib/chat/store";
 import { useAiDialog } from "../lib/chat/ui";
 
-export function ChatPanel({ ex, answers, submitted }: { ex: Exercise; answers: Record<string, unknown>; submitted: boolean }) {
+export function ChatPanel({ ex, answers, submitted, results }: { ex: Exercise; answers: Record<string, unknown>; submitted: boolean; results?: Record<string, { status: string }> | null }) {
   const s = useChatSettings();
   const p = getProvider(s.provider);
   const apiKey = s.keys[p.id];
   const model = s.models[p.id] || p.defaultModel;
   const [open, setOpen] = useState(false);
+  const work = useMemo(() => buildWorkSnapshot(ex, answers, results), [ex, answers, results]);
+  const share = s.sendAnswers; const [peek, setPeek] = useState(false);
   const showSettings = useAiDialog((x) => x.show);
   const [msgs, setMsgs] = useState<ChatMsg[]>(() => loadHistory(ex.id, ex.version));
   const [input, setInput] = useState("");
@@ -39,8 +41,10 @@ export function ChatPanel({ ex, answers, submitted }: { ex: Exercise; answers: R
     let got = "";
     try {
       await p.stream({
-        apiKey, model, signal: ctl.signal, messages: history,
-        system: buildSystemPrompt(ex, { answers: s.sendAnswers ? answers : null, submitted }),
+        apiKey, model, signal: ctl.signal,
+        // bài làm mới nhất chỉ đính vào tin cuối; lịch sử lưu lại vẫn là câu hỏi gốc
+        messages: share ? history.map((m, i) => (i === history.length - 1 ? { ...m, content: wrapWork(m.content, work.text) } : m)) : history,
+        system: buildSystemPrompt(ex, { submitted }),
         onDelta: (d) => { got += d; setMsgs([...history, { role: "assistant", content: got }]); },
       });
       if (!got) throw new Error("Trợ lý không trả về nội dung nào. Thử hỏi lại hoặc đổi model.");
@@ -75,7 +79,7 @@ export function ChatPanel({ ex, answers, submitted }: { ex: Exercise; answers: R
             {!msgs.length && (
               <div className="chat-empty">
                 <p className="muted">Hỏi về kiến thức liên quan tới bài “{ex.title}”. Trợ lý sẽ gợi ý chứ không làm hộ bài.</p>
-                {suggestions(ex).map((t) => <button key={t} type="button" className="chip chat-sug" onClick={() => send(t)}>{t}</button>)}
+                {suggestions(ex, { work: share && work.done > 0, wrong: Object.values(results ?? {}).filter((r) => r.status === "wrong" || r.status === "partial").length }).map((t) => <button key={t} type="button" className="chip chat-sug" onClick={() => send(t)}>{t}</button>)}
               </div>
             )}
             {msgs.map((m, i) => m.role === "user"
@@ -83,6 +87,14 @@ export function ChatPanel({ ex, answers, submitted }: { ex: Exercise; answers: R
               : <div key={i} className="cm bot">{m.content ? <Md text={m.content} /> : <span className="muted">Đang nghĩ…</span>}</div>)}
             {err && <div className="msg error" style={{ whiteSpace: "pre-wrap" }}>{err}</div>}
             <div ref={end} />
+          </div>
+          <div className="chat-work">
+            <button type="button" className={"chip chat-share" + (share ? " on" : "")} aria-pressed={share} onClick={() => s.setSendAnswers(!share)}
+              title="Khi bật, bài làm hiện tại của em được gửi kèm mỗi câu hỏi để trợ lý đọc được">
+              📎 {share ? "Đang kèm bài làm" : "Kèm bài làm"} · {work.done}/{work.total} câu
+            </button>
+            {share && <button type="button" className="linkbtn small" onClick={() => setPeek(!peek)} aria-expanded={peek}>{peek ? "Ẩn" : "Xem nội dung gửi"}</button>}
+            {share && peek && <pre className="chat-peek">{work.text}</pre>}
           </div>
           <form className="chat-in" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
             <textarea className="field area" rows={2} value={input} placeholder="Nhập câu hỏi… (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Câu hỏi"

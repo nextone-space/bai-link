@@ -89,7 +89,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
     </Header>
   );
 
-  const chat = <ChatPanel ex={ex} answers={att.a} submitted={submitted} />;
+  const chat = <ChatPanel ex={ex} answers={att.a} submitted={submitted} results={checked || submitted ? res?.per : null} />;
   if (view === "submitted" && att.sub) {
     const link = res;
     return (

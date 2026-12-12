@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { compileExercise } from "../src/engine/compile";
-import { buildSystemPrompt } from "../src/lib/chat/context";
+import { buildSystemPrompt, buildWorkSnapshot, wrapWork } from "../src/lib/chat/context";
 import { claude, gemini, readSse } from "../src/lib/chat/providers";
 
 const md = readFileSync("content/lop-10/toan/chuong-1-menh-de/01-menh-de.md", "utf8");
@@ -9,16 +9,23 @@ const sse = (...events: string[]) => new Response(new ReadableStream({ start(c) 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("chat context", () => {
-  it("có tên bài, đề, bài làm; không lộ đáp án", async () => {
+  it("prompt hệ thống có tên bài và đề, không có bài làm hay đáp án", async () => {
     const ex = (await compileExercise(md, "a/01.md")).exercise!;
     const q = ex.questions[0];
-    const p = buildSystemPrompt(ex, { answers: { [q.id]: q.options![0].id } });
+    const p = buildSystemPrompt(ex);
     expect(p).toContain(ex.title);
     expect(p).toContain(q.options![0].text);
-    expect(p).toContain("Bài làm hiện tại");
-    expect(p).not.toContain("Bài làm hiện tại của người học: (chưa trả lời)\n\n\n");
+    expect(p).not.toContain("Bài làm hiện tại của người học");
     for (const x of ex.questions) if (x.explain) expect(p).not.toContain(x.explain);
-    expect(buildSystemPrompt(ex)).not.toContain("Bài làm hiện tại");
+  });
+  it("ảnh chụp bài làm: đổi mã phương án thành chữ, đếm câu đã làm, kèm kết quả kiểm tra", async () => {
+    const ex = (await compileExercise(md, "a/01.md")).exercise!;
+    const [q1] = ex.questions;
+    const w = buildWorkSnapshot(ex, { [q1.id]: q1.options![0].id }, { [q1.id]: { status: "wrong" } });
+    expect(w.done).toBe(1); expect(w.total).toBe(ex.questions.length);
+    expect(w.text).toContain(q1.options![0].text); expect(w.text).toContain("kết quả tự kiểm tra: sai");
+    expect(w.text).toContain("(chưa trả lời)");
+    expect(wrapWork("hỏi", w.text)).toMatch(/^<bai_lam_hien_tai>[\s\S]*<\/bai_lam_hien_tai>\n\nhỏi$/);
   });
 });
 

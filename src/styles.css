@@ -142,3 +142,7 @@ section h2{margin-bottom:12px}
 .ai-dialog{border:0;border-radius:14px;padding:0;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 20px 60px #0f172a66}.ai-dialog::backdrop{background:#0f172a80}
 .ai-dlg-in{padding:22px 24px;display:flex;flex-direction:column;gap:10px}.ai-dlg-in p{margin:0}
 .ai-btn{height:36px;padding:0 12px;white-space:nowrap}.ai-dot{width:8px;height:8px;border-radius:99px;background:#F59E0B}.ai-dot.on{background:#16A34A}
+.chat-work{padding:8px 12px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chat-share{cursor:pointer;font:inherit;font-size:13px}.chat-share.on{background:var(--pri-bg);border-color:var(--pri);color:var(--pri-d);font-weight:600}
+.chat-peek{flex-basis:100%;margin:0;max-height:110px;overflow:auto;white-space:pre-wrap;font-size:12px;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px}
+.chat-work + .chat-in{border-top:0}
