@@ -57,6 +57,7 @@ export default function Home() {
     <div className="page">
       <Header>
         <label className="search"><input type="search" aria-label="Tìm bài tập" placeholder="Tìm bài tập theo tên" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <Link to="/guide" className="btn ghost">Hướng dẫn soạn bài</Link>
         <Link to="/r" className="btn">Chấm bài nộp</Link>
       </Header>
       <div className="body">
