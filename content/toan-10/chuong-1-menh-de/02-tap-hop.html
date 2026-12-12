@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tập hợp</title>
+<script type="application/json" id="exercise-meta">
+{ "id": "toan10-c1-b2", "version": 1, "title": "Tập hợp",
+  "selfCheck": true, "showAnswers": "after-check", "studentFields": ["name", "class"] }
+</script>
+<script type="application/json" id="exercise-answers">
+{
+  "q1": { "correct": "b" },
+  "q2": { "correct": ["a", "c"], "partial": true },
+  "q3": { "b1": ["{1;2;3}", "{1,2,3}"] },
+  "q4": { "equals": ["A", "B", "C"] }
+}
+</script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:8px;color:#0F172A}
+  [data-question]{border:1px solid #E2E8F0;border-radius:12px;padding:16px 20px;margin-bottom:16px}
+  label{display:block;padding:6px 0}
+  .ex-correct{border-color:#16A34A}.ex-wrong{border-color:#DC2626}.ex-partial{border-color:#D97706}
+  .ex-explain{margin-top:10px;padding:10px 12px;background:#F8FAFC;border-radius:8px;font-size:14px}
+  .chip{display:inline-block;padding:6px 14px;margin:4px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Tập hợp</h1>
+<section data-question="q1" data-type="single" data-points="1">
+  <p>Tập hợp nào là tập rỗng?</p>
+  <label><input type="radio" name="q1" value="a"> {0}</label>
+  <label><input type="radio" name="q1" value="b"> {x ∈ ℝ | x² = −1}</label>
+  <div data-explain>Không có số thực nào bình phương bằng −1.</div>
+</section>
+<section data-question="q2" data-type="multi" data-points="2">
+  <p>Cho A = {1, 2, 3, 4} và B = {2, 4, 5}. Chọn các phần tử thuộc A ∩ B.</p>
+  <label><input type="checkbox" name="q2" value="a"> 2</label>
+  <label><input type="checkbox" name="q2" value="b"> 5</label>
+  <label><input type="checkbox" name="q2" value="c"> 4</label>
+</section>
+<section data-question="q3" data-type="fill" data-points="1">
+  <p>Liệt kê: {x ∈ ℕ* | x ≤ 3} = <input name="q3.b1" size="12"></p>
+  <details data-hint><summary>Gợi ý</summary>ℕ* không chứa số 0.</details>
+</section>
+<section data-question="q4" data-type="custom" data-points="2">
+  <p>Bấm các tập hợp theo thứ tự từ nhỏ đến lớn (A ⊂ B ⊂ C).</p>
+  <div id="pool"><span class="chip" data-v="C">C</span><span class="chip" data-v="A">A</span><span class="chip" data-v="B">B</span></div>
+  <p>Thứ tự đã chọn: <b id="order">—</b> <button type="button" id="clear">Xoá</button></p>
+</section>
+<script>
+  var order = [];
+  function show(){ document.getElementById("order").textContent = order.join(" → ") || "—"; }
+  document.getElementById("pool").addEventListener("click", function (e) {
+    var v = e.target.getAttribute("data-v");
+    if (v && order.indexOf(v) < 0 && Exercise.mode === "work") { order.push(v); show(); Exercise.setAnswer("q4", order.slice()); }
+  });
+  document.getElementById("clear").addEventListener("click", function () { order = []; show(); Exercise.setAnswer("q4", []); });
+  Exercise.onRestore(function (a) { if (a.q4) { order = a.q4; show(); } });
+</script>
+</body>
+</html>

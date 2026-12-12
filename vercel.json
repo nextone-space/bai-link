@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/((?!exercises/|assets/|exercise-sdk.js).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/exercises/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}
