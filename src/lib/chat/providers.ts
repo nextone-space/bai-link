@@ -11,6 +11,7 @@ export interface StreamOpts {
   system: string;
   messages: ChatMsg[];
   signal?: AbortSignal;
+  maxTokens?: number;
   onDelta: (text: string) => void;
 }
 
@@ -81,12 +82,12 @@ export const claude: Provider = {
   keyPlaceholder: "sk-ant-...",
   models: ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"],
   defaultModel: "claude-sonnet-5-5",
-  async stream({ apiKey, model, system, messages, signal, onDelta }) {
+  async stream({ apiKey, model, system, messages, signal, maxTokens, onDelta }) {
     const body = await post("https://api.anthropic.com/v1/messages", {
       "x-api-key": apiKey, "anthropic-version": "2023-06-01",
       // bắt buộc để Anthropic cho phép gọi từ trình duyệt
       "anthropic-dangerous-direct-browser-access": "true",
-    }, { model, max_tokens: 2048, system, messages, stream: true }, "Claude", signal);
+    }, { model, max_tokens: maxTokens ?? 2048, system, messages, stream: true }, "Claude", signal);
     await readSse(body, (d) => {
       let e: any; try { e = JSON.parse(d); } catch { return; }
       if (e.type === "content_block_delta" && e.delta?.type === "text_delta") onDelta(e.delta.text);
@@ -107,12 +108,12 @@ export const gemini: Provider = {
   keyPlaceholder: "AIza...",
   models: ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"],
   defaultModel: "gemini-2.5-flash",
-  async stream({ apiKey, model, system, messages, signal, onDelta }) {
+  async stream({ apiKey, model, system, messages, signal, maxTokens, onDelta }) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
     const body = await post(url, { "x-goog-api-key": apiKey }, {
       systemInstruction: { parts: [{ text: system }] },
       contents: messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-      generationConfig: { maxOutputTokens: 2048 },
+      generationConfig: { maxOutputTokens: maxTokens ?? 2048 },
     }, "Gemini", signal);
     await readSse(body, (d) => {
       let e: any; try { e = JSON.parse(d); } catch { return; }

@@ -5,6 +5,8 @@ import { fmtScore } from "../engine/grade";
 import { extractPayload } from "../engine/codec";
 import { reviewSubmission, type Reviewed } from "../lib/review";
 import { useTeacher } from "../lib/teacher";
+import { AiConfigPanel, isSug, type SugState } from "../components/AiGrade";
+import { pool, suggestScore, useAiReady } from "../lib/chat/grader";
 
 const csvCell = (v: unknown) => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const num = (n: number) => String(Math.round(n * 100) / 100).replace(".", ",");
@@ -15,6 +17,24 @@ export default function Grade() {
   const [rows, setRows] = useState<{ r: Reviewed; payload: string }[]>([]);
   const [bad, setBad] = useState<string[]>([]);
   const [busy, setBusy] = useState(false); const [onlyManual, setOnlyManual] = useState(false);
+
+  const ai = useAiReady();
+  const [sug, setSug] = useState<Record<string, SugState>>({});
+  const [aiBusy, setAiBusy] = useState(false);
+  const sk = (check: string, qid: string) => `${check}:${qid}`;
+  const jobs = rows.flatMap(({ r }) => r.res.manualIds.filter((id) => manual[r.check]?.[id] === undefined && !isSug(sug[sk(r.check, id)])).map((id) => ({ r, id })));
+  async function askAll() {
+    setAiBusy(true);
+    await pool(jobs, 3, async ({ r, id }) => {
+      const k = sk(r.check, id); setSug((m) => ({ ...m, [k]: "loading" }));
+      try { const v = await suggestScore(r.ex, r.ex.questions.find((q) => q.id === id)!, r.sub.a[id]); setSug((m) => ({ ...m, [k]: v })); }
+      catch (e) { setSug((m) => ({ ...m, [k]: { error: (e as Error).message } })); }
+    });
+    setAiBusy(false);
+  }
+  const applicable = rows.flatMap(({ r }) => r.res.manualIds.filter((id) => manual[r.check]?.[id] === undefined && isSug(sug[sk(r.check, id)])).map((id) => ({ r, id })));
+  const applyAll = () => applicable.forEach(({ r, id }) => setManual(r.check, id, (sug[sk(r.check, id)] as { score: number }).score));
+  const firstErr = Object.values(sug).find((x) => typeof x === "object" && "error" in x) as { error: string } | undefined;
 
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   async function run() {
@@ -73,6 +93,15 @@ export default function Grade() {
             </div>
           </section>
         </div>
+        <AiConfigPanel />
+        {rows.length > 0 && (
+          <div className="row wrap-r">
+            <button type="button" className="btn" disabled={!ai || aiBusy || !jobs.length} onClick={askAll}>{aiBusy ? "AI đang chấm…" : `✨ AI gợi ý điểm cho ${jobs.length} câu chưa chấm`}</button>
+            <button type="button" className="btn" disabled={!applicable.length} onClick={applyAll}>Dùng {applicable.length} điểm gợi ý</button>
+            <span className="muted small">Điểm gợi ý hiện mờ trong ô; di chuột để xem nhận xét. Chỉ ghi điểm khi thầy/cô bấm “Dùng”.</span>
+          </div>
+        )}
+        {firstErr && <Msg kind="error">{firstErr.error}</Msg>}
         {bad.length > 0 && <Msg kind="error">{bad.map((b, i) => <div key={i}>{b}</div>)}</Msg>}
         {groups.map(([k, list]) => {
           const ex = list[0].r.ex; const shown = onlyManual ? list.filter((x) => pending(x.r)) : list;
@@ -88,7 +117,8 @@ export default function Grade() {
                   <tr key={r.check}>
                     <td><Link to={{ pathname: "/r", hash: payload }}>{r.sub.s?.name ?? "(không tên)"}</Link></td><td>{r.sub.s?.class ?? ""}</td>
                     {ex.questions.map((q) => { const p = r.res.per[q.id];
-                      if (!p.auto) return <td key={q.id} className="c"><input className={"field sm" + (manual[r.check]?.[q.id] === undefined ? " todo" : "")} aria-label={`Điểm câu ${q.id} của ${r.sub.s?.name ?? "học sinh"}`} placeholder="Chấm" size={4}
+                      if (!p.auto) return <td key={q.id} className="c"><input className={"field sm" + (manual[r.check]?.[q.id] === undefined ? " todo" : "")} aria-label={`Điểm câu ${q.id} của ${r.sub.s?.name ?? "học sinh"}`} placeholder={isSug(sug[sk(r.check, q.id)]) ? "AI: " + num((sug[sk(r.check, q.id)] as { score: number }).score) : sug[sk(r.check, q.id)] === "loading" ? "…" : "Chấm"} size={4}
+                        title={isSug(sug[sk(r.check, q.id)]) ? (sug[sk(r.check, q.id)] as { comment: string }).comment : undefined}
                         value={manual[r.check]?.[q.id] !== undefined ? String(manual[r.check][q.id]).replace(".", ",") : ""}
                         onChange={(e) => { const t = e.target.value.trim().replace(",", "."); if (t === "") return setManual(r.check, q.id, null); const n = Number(t); if (Number.isFinite(n)) setManual(r.check, q.id, Math.min(Math.max(n, 0), q.points)); }} /></td>;
                       return <td key={q.id} className={"c " + (p.status === "correct" ? "g" : p.status === "partial" ? "a" : "r")}>{num(p.earned)}</td>; })}

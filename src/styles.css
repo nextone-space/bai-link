@@ -135,3 +135,7 @@ section h2{margin-bottom:12px}
   .side.tree{position:static;height:auto;flex-direction:column;overflow:visible;padding:10px 12px}.tree-toggle{display:inline-flex;align-self:flex-start}
   .tree-body{display:none;max-height:60vh;overflow:auto;margin-top:8px}.side.tree.m-open .tree-body{display:flex}.hero{padding:20px}
 }
+.ai-panel summary{cursor:pointer;display:flex;align-items:center;gap:10px}.ai-panel .chat-set{max-width:520px}
+.ai-box{margin-top:8px;padding:10px 12px;border-radius:10px;background:#F5F3FF;border:1px solid #DDD6FE;font-size:14px;display:flex;flex-direction:column;gap:6px}.ai-box.err{background:var(--bad-bg);border-color:var(--bad-l);color:#7F1D1D;white-space:pre-wrap}.ai-box .btn{height:32px}
+.ai-ph{font-size:12px;color:#6D28D9;display:block}.ai-ph button{background:none;border:0;color:inherit;text-decoration:underline;padding:0;font-size:12px}
+.wrap-r{flex-wrap:wrap}

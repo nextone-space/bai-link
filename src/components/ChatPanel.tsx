@@ -5,7 +5,7 @@ import { buildSystemPrompt, suggestions } from "../lib/chat/context";
 import { PROVIDERS, getProvider, type ChatMsg } from "../lib/chat/providers";
 import { loadHistory, saveHistory, useChatSettings } from "../lib/chat/store";
 
-function Settings({ onDone }: { onDone: () => void }) {
+export function ChatSettingsForm({ onDone, forGrading }: { onDone?: () => void; forGrading?: boolean }) {
   const s = useChatSettings();
   const p = getProvider(s.provider);
   const [key, setKey] = useState(s.keys[p.id] ?? "");
@@ -29,9 +29,9 @@ function Settings({ onDone }: { onDone: () => void }) {
         <input className="field mono" list="chat-models" value={s.models[p.id] ?? p.defaultModel} onChange={(e) => s.setModel(p.id, e.target.value)} spellCheck={false} />
         <datalist id="chat-models">{p.models.map((m) => <option key={m} value={m} />)}</datalist>
       </label>
-      <label className="chk"><input type="checkbox" checked={s.sendAnswers} onChange={(e) => s.setSendAnswers(e.target.checked)} />Gửi kèm bài làm hiện tại của em để trợ lý góp ý</label>
+      {!forGrading && <label className="chk"><input type="checkbox" checked={s.sendAnswers} onChange={(e) => s.setSendAnswers(e.target.checked)} />Gửi kèm bài làm hiện tại của em để trợ lý góp ý</label>}
       <div className="row">
-        <button type="button" className="btn primary" disabled={!key.trim()} onClick={() => { s.setKey(p.id, key); onDone(); }}>Lưu</button>
+        <button type="button" className="btn primary" disabled={!key.trim()} onClick={() => { s.setKey(p.id, key); onDone?.(); }}>Lưu</button>
         {s.keys[p.id] && <button type="button" className="btn danger-t" onClick={() => { s.setKey(p.id, ""); setKey(""); }}>Xoá key</button>}
       </div>
       <details className="chat-guide" open={!s.keys[p.id]}>
@@ -106,7 +106,7 @@ export function ChatPanel({ ex, answers, submitted }: { ex: Exercise; answers: R
       {showSettings ? (
         <div className="chat-body">
           {!apiKey && <div className="msg info">Nhập API key để bắt đầu. Trợ lý sẽ biết em đang mở bài “{ex.title}”.</div>}
-          <Settings onDone={() => setSettings(false)} />
+          <ChatSettingsForm onDone={() => setSettings(false)} />
         </div>
       ) : (
         <>

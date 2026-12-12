@@ -2,7 +2,7 @@ import type { Exercise, Question } from "../../engine/schema";
 
 const MAX_CHARS = 14000;
 
-const htmlToText = (html: string) =>
+export const htmlToText = (html: string) =>
   html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
