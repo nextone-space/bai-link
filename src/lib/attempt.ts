@@ -22,17 +22,25 @@ export function attemptStatus(id: string, version: number, total: number): { sta
   return { state: answered ? "doing" : "new", answered: Math.min(answered, total) };
 }
 
+export interface PastAttempt { t1: number; payload: string; answered: number; total: number }
+const histKey = (id: string, version: number) => `hist:${id}:v${version}`;
+export function readHistory(id: string, version: number): PastAttempt[] {
+  try { const x = JSON.parse(localStorage.getItem(histKey(id, version)) ?? "[]"); return Array.isArray(x) ? x : []; } catch { return []; }
+}
+function pushHistory(id: string, version: number, p: PastAttempt) {
+  try { localStorage.setItem(histKey(id, version), JSON.stringify([p, ...readHistory(id, version)].slice(0, 10))); } catch { /* đầy bộ nhớ */ }
+}
+
 const shuffled = <T,>(xs: T[]) => { const a = [...xs]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /** Bài đang làm, tự lưu vào localStorage với khoá ex:<id>:v<version>. */
 export function useAttempt(ex: Exercise) {
   const key = attemptKey(ex.id, ex.version);
-  const init = (): Attempt => {
-    const saved = readAttempt(ex.id, ex.version);
-    if (saved) return saved;
+  const fresh = (): Attempt => {
     const o = ex.shuffle ? Object.fromEntries(ex.questions.filter((q) => q.options?.length && (q.type === "single" || q.type === "multi")).map((q) => [q.id, shuffled(q.options!.map((x) => x.id))])) : undefined;
     return { a: {}, s: {}, t0: Math.floor(Date.now() / 1000), c: 0, o };
   };
+  const init = (): Attempt => readAttempt(ex.id, ex.version) ?? fresh();
   const [att, setAtt] = useState<Attempt>(init);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const first = useRef(true);
@@ -45,6 +53,10 @@ export function useAttempt(ex: Exercise) {
   const setStudent = useCallback((k: string, v: string) => setAtt((p) => (p.sub ? p : { ...p, s: { ...p.s, [k]: v } })), []);
   const addCheck = useCallback(() => setAtt((p) => ({ ...p, c: p.c + 1 })), []);
   const markSubmitted = useCallback((sub: Attempt["sub"]) => setAtt((p) => ({ ...p, sub })), []);
-  const reset = useCallback(() => { localStorage.removeItem(key); setAtt({ a: {}, s: att.s, t0: Math.floor(Date.now() / 1000), c: 0, o: undefined }); setSavedAt(null); }, [key, att.s]);
+  /** Làm lại: nếu bài đã nộp thì lưu lần đó vào lịch sử để vẫn lấy lại được link; xáo lại phương án; giữ thông tin người học. */
+  const reset = useCallback(() => {
+    if (att.sub) pushHistory(ex.id, ex.version, { t1: att.sub.t1, payload: att.sub.payload, answered: Object.values(att.a).filter((v) => !(v === "" || v == null || (Array.isArray(v) && !v.length))).length, total: ex.questions.length });
+    localStorage.removeItem(key); setAtt({ ...fresh(), s: att.s }); setSavedAt(null);
+  }, [key, att, ex]); // eslint-disable-line
   return { att, savedAt, setAnswer, setStudent, addCheck, markSubmitted, reset };
 }
