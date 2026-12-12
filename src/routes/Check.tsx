@@ -13,7 +13,9 @@ const SAMPLES = [
   { file: "mau-toi-gian.md", title: "Mẫu tối giản", desc: "Khung nhỏ nhất để bắt đầu: 1 trắc nghiệm, 1 điền số, 1 tự luận." },
   { file: "mau-day-du.md", title: "Mẫu đầy đủ (Markdown)", desc: "Đủ 6 loại câu hỏi, gợi ý, lời giải, tự kiểm tra." },
   { file: "mau-toan-lop-4.md", title: "Mẫu Toán lớp 4", desc: "Bài thật về phép cộng, trừ: số lớn, điền khuyết, bài toán có lời văn." },
-  { file: "mau-html.html", title: "Mẫu bài HTML tương tác", desc: "Bố cục tự do, câu kéo thả tự làm bằng JavaScript và SDK." },
+  { file: "mau-html-toi-gian.html", title: "Mẫu HTML tối giản", desc: "Khung HTML nhỏ nhất, có chú thích từng phần: thông tin bài, đáp án, câu hỏi." },
+  { file: "mau-html-toan-lop-4.html", title: "Mẫu HTML Toán lớp 4", desc: "Có hình SVG, trắc nghiệm, điền khuyết và câu bấm chọn thứ tự tự viết bằng JavaScript." },
+  { file: "mau-html.html", title: "Mẫu HTML tương tác (Toán 10)", desc: "Bố cục tự do, câu kéo thả tự làm bằng JavaScript và SDK." },
   { file: "mau-bai-kiem-tra.md", title: "Mẫu bài kiểm tra", desc: "answerMode: private — đáp án không nằm trong bản deploy." },
 ];
 const TYPE: Record<string, string> = { single: "Một đáp án", multi: "Nhiều đáp án", text: "Trả lời ngắn", number: "Số", fill: "Điền khuyết", long: "Tự luận", code: "Code", custom: "Tương tác" };
@@ -165,7 +167,7 @@ export default function Check() {
           <p className="muted">Xem, tải về để sửa thành bài của bạn, hoặc kiểm tra thẳng (kết quả hiện ở bên phải).</p>
           <div className="samples">{SAMPLES.map((s) => (
             <div key={s.file} className="sample">
-              <div className="grow"><b>{s.title}</b><div className="muted small">{s.desc}</div><code className="small">{s.file}</code></div>
+              <div className="grow"><b>{s.title}</b><div className="muted small">{s.desc}</div><span className={"pill " + (s.file.endsWith(".html") ? "amber" : "blue")}>{s.file.endsWith(".html") ? "HTML" : "Markdown"}</span> <code className="small">{s.file}</code></div>
               <div className="actions">
                 <button type="button" className="btn" onClick={async () => setView(view?.file === s.file ? null : { file: s.file, text: await sampleText(s.file) })}>{view?.file === s.file ? "Ẩn" : "Xem"}</button>
                 <a className="btn" href={"/samples/" + s.file} download={s.file}>Tải về</a>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu HTML tối giản</title>
+
+<!-- 1) Thông tin bài: các trường giống front matter của bài Markdown. id, version, title là bắt buộc. -->
+<script type="application/json" id="exercise-meta">
+{ "id": "mau-html-toi-gian", "version": 1, "title": "Mẫu HTML tối giản",
+  "description": "Khung HTML nhỏ nhất: 1 trắc nghiệm, 1 trả lời ngắn, 1 tự luận",
+  "selfCheck": true, "showAnswers": "after-check", "studentFields": ["name", "class"] }
+</script>
+
+<!-- 2) Đáp án: khoá là mã câu. App gỡ khối này khỏi trang trước khi hiển thị cho người học. -->
+<script type="application/json" id="exercise-answers">
+{
+  "q1": { "correct": "b" },
+  "q2": { "accept": ["Hà Nội", "Ha Noi"], "ignoreDiacritics": true },
+  "q3": { "rubric": "1 điểm: nêu được ý chính\n1 điểm: có ví dụ minh hoạ" }
+}
+</script>
+
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:8px;color:#0F172A;line-height:1.5}
+  [data-question]{border:1px solid #E2E8F0;border-radius:12px;padding:16px 20px;margin-bottom:16px}
+  label{display:block;padding:6px 0}
+  textarea,input[type=text]{font:inherit;padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px}
+  /* SDK tự gắn các class này khi chấm */
+  .ex-correct{border-color:#16A34A;background:#F0FDF4}.ex-wrong{border-color:#DC2626;background:#FEF2F2}
+  .ex-explain{margin-top:10px;padding:10px 12px;background:#F8FAFC;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Mẫu HTML tối giản</h1>
+
+<!-- 3) Mỗi câu: phần tử bao có data-question (mã câu) và data-type. Tên ô nhập (name) trùng mã câu. -->
+<section data-question="q1" data-type="single" data-points="1">
+  <p>2 + 3 × 4 bằng bao nhiêu?</p>
+  <label><input type="radio" name="q1" value="a"> 20</label>
+  <label><input type="radio" name="q1" value="b"> 14</label>
+  <label><input type="radio" name="q1" value="c"> 24</label>
+  <!-- data-explain: lời giải, chỉ hiện theo quy tắc showAnswers -->
+  <div data-explain>Nhân trước, cộng sau: 3 × 4 = 12; 2 + 12 = 14.</div>
+</section>
+
+<section data-question="q2" data-type="text" data-points="1">
+  <p>Thủ đô của Việt Nam là gì?</p>
+  <input type="text" name="q2" size="24">
+  <details data-hint><summary>Gợi ý</summary>Thành phố nằm bên sông Hồng.</details>
+</section>
+
+<section data-question="q3" data-type="long" data-points="2">
+  <p>Vì sao cần đọc sách mỗi ngày? Viết 2–3 câu.</p>
+  <textarea name="q3" rows="4" cols="50"></textarea>
+</section>
+</body>
+</html>

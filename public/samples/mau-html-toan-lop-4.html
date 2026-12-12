@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mẫu HTML: Toán lớp 4</title>
+<script type="application/json" id="exercise-meta">
+{ "id": "mau-html-toan-4", "version": 1, "title": "Mẫu HTML: Góc, số lớn và sắp xếp (Toán 4)",
+  "description": "Bài HTML có hình SVG, trắc nghiệm, điền khuyết và câu kéo chọn tự viết bằng JavaScript",
+  "tags": ["toan-4"], "timeLimit": 15,
+  "selfCheck": true, "showAnswers": "after-check", "studentFields": ["name", "class"] }
+</script>
+<script type="application/json" id="exercise-answers">
+{
+  "q1": { "correct": "c" },
+  "q2": { "accept": ["3005000", "3.005.000"], "ignoreSpaces": true },
+  "q3": { "b1": ["100"], "b2": ["1000", "1.000"], "ignoreSpaces": true },
+  "q4": { "correct": ["a", "c"], "partial": true },
+  "q5": { "equals": ["4050", "4500", "5040"] }
+}
+</script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:8px;color:#0F172A;line-height:1.55}
+  [data-question]{border:1px solid #E2E8F0;border-radius:12px;padding:16px 20px;margin-bottom:16px}
+  label{display:block;padding:6px 0}
+  input[type=text]{font:inherit;padding:4px 8px;border:1px solid #CBD5E1;border-radius:8px;width:90px;text-align:center}
+  figure{margin:8px 0}svg{max-width:100%;height:auto;background:#F8FAFC;border-radius:8px}
+  .chip{display:inline-block;padding:8px 16px;margin:4px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;cursor:pointer;font-weight:600}
+  .chip.used{opacity:.35;cursor:default}
+  .ex-correct{border-color:#16A34A;background:#F0FDF4}.ex-wrong{border-color:#DC2626;background:#FEF2F2}.ex-partial{border-color:#D97706;background:#FFFBEB}
+  .ex-explain{margin-top:10px;padding:10px 12px;background:#F8FAFC;border-radius:8px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Góc, số lớn và sắp xếp</h1>
+
+<section data-question="q1" data-type="single" data-points="1">
+  <p>Góc đỉnh O trong hình dưới đây là góc gì?</p>
+  <figure>
+    <svg viewBox="0 0 220 120" width="260" role="img" aria-label="Góc đỉnh O lớn hơn góc vuông, bé hơn góc bẹt">
+      <line x1="60" y1="100" x2="200" y2="100" stroke="#2F4FD9" stroke-width="3"/>
+      <line x1="60" y1="100" x2="20" y2="31" stroke="#2F4FD9" stroke-width="3"/>
+      <path d="M 90 100 A 30 30 0 0 0 45 74" fill="none" stroke="#DC2626" stroke-width="2"/>
+      <text x="50" y="116" font-size="13">O</text>
+    </svg>
+  </figure>
+  <label><input type="radio" name="q1" value="a"> Góc nhọn</label>
+  <label><input type="radio" name="q1" value="b"> Góc vuông</label>
+  <label><input type="radio" name="q1" value="c"> Góc tù</label>
+  <label><input type="radio" name="q1" value="d"> Góc bẹt</label>
+  <div data-explain>Góc lớn hơn 90° và bé hơn 180° là góc tù (hình này khoảng 120°).</div>
+</section>
+
+<section data-question="q2" data-type="text" data-points="1">
+  <p>Viết số: <b>ba triệu không trăm linh năm nghìn</b>.</p>
+  <input type="text" name="q2" style="width:160px" inputmode="numeric">
+  <details data-hint><summary>Gợi ý</summary>Chia thành lớp triệu, lớp nghìn, lớp đơn vị.</details>
+  <div data-explain>3 triệu + 5 nghìn = 3 005 000.</div>
+</section>
+
+<section data-question="q3" data-type="fill" data-points="2">
+  <p>1 tạ = <input type="text" name="q3.b1"> kg; 1 tấn = <input type="text" name="q3.b2"> kg</p>
+  <div data-explain>1 tạ = 100 kg; 1 tấn = 1 000 kg.</div>
+</section>
+
+<section data-question="q4" data-type="multi" data-points="2">
+  <p>Chọn <b>tất cả</b> các số chẵn.</p>
+  <label><input type="checkbox" name="q4" value="a"> 124</label>
+  <label><input type="checkbox" name="q4" value="b"> 357</label>
+  <label><input type="checkbox" name="q4" value="c"> 1 000</label>
+  <label><input type="checkbox" name="q4" value="d"> 2 019</label>
+  <div data-explain>Số chẵn có chữ số tận cùng là 0, 2, 4, 6, 8.</div>
+</section>
+
+<!-- Câu tự làm bằng JavaScript: dùng data-type="custom", gửi đáp án bằng Exercise.setAnswer -->
+<section data-question="q5" data-type="custom" data-points="2">
+  <p>Bấm lần lượt các số theo thứ tự <b>từ bé đến lớn</b>.</p>
+  <div id="pool">
+    <span class="chip" data-v="5040">5 040</span><span class="chip" data-v="4050">4 050</span><span class="chip" data-v="4500">4 500</span>
+  </div>
+  <p>Thứ tự đã chọn: <b id="order">—</b> <button type="button" id="clear">Xoá</button></p>
+  <div data-explain>4 050 &lt; 4 500 &lt; 5 040.</div>
+</section>
+
+<script>
+  var order = [];
+  function show() {
+    document.getElementById("order").textContent = order.map(function (v) { return v.slice(0, -3) + " " + v.slice(-3); }).join(" → ") || "—";
+    document.querySelectorAll("#pool .chip").forEach(function (c) { c.classList.toggle("used", order.indexOf(c.getAttribute("data-v")) >= 0); });
+  }
+  document.getElementById("pool").addEventListener("click", function (e) {
+    var v = e.target.getAttribute("data-v");
+    if (v && order.indexOf(v) < 0 && Exercise.mode === "work") { order.push(v); show(); Exercise.setAnswer("q5", order.slice()); }
+  });
+  document.getElementById("clear").addEventListener("click", function () { if (Exercise.mode === "work") { order = []; show(); Exercise.setAnswer("q5", []); } });
+  Exercise.onRestore(function (a) { if (a.q5) { order = a.q5; show(); } });
+</script>
+</body>
+</html>
