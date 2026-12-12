@@ -4,7 +4,7 @@ import { CONTENT, readLock, writeLock } from "./content-lib";
 import { compileExercise } from "../src/engine/compile";
 
 const arg = process.argv[2];
-if (!arg) { console.error("Dùng: npm run bump -- content/toan-10/01-menh-de.md"); process.exit(1); }
+if (!arg) { console.error("Dùng: npm run bump -- content/lop-10/toan/chuong-1-menh-de/01-menh-de.md"); process.exit(1); }
 const file = path.resolve(arg); const rel = path.relative(CONTENT, file).split(path.sep).join("/");
 const src = fs.readFileSync(file, "utf8");
 const r = await compileExercise(src, rel);

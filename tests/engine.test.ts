@@ -5,8 +5,8 @@ import { decodeSubmission, encodeSubmission } from "../src/engine/codec";
 import { grade } from "../src/engine/grade";
 import { normalize } from "../src/engine/normalize";
 
-const md = readFileSync("content/toan-10/chuong-1-menh-de/01-menh-de.md", "utf8");
-const html = readFileSync("content/toan-10/chuong-1-menh-de/02-tap-hop.html", "utf8");
+const md = readFileSync("content/lop-10/toan/chuong-1-menh-de/01-menh-de.md", "utf8");
+const html = readFileSync("content/lop-10/toan/chuong-1-menh-de/02-tap-hop.html", "utf8");
 
 describe("normalize", () => {
   it("chuẩn hoá khoảng trắng, hoa thường, dấu", () => {

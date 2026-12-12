@@ -4,7 +4,7 @@ import { compileExercise } from "../src/engine/compile";
 import { buildSystemPrompt } from "../src/lib/chat/context";
 import { claude, gemini, readSse } from "../src/lib/chat/providers";
 
-const md = readFileSync("content/toan-10/chuong-1-menh-de/01-menh-de.md", "utf8");
+const md = readFileSync("content/lop-10/toan/chuong-1-menh-de/01-menh-de.md", "utf8");
 const sse = (...events: string[]) => new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(events.map((e) => `data: ${e}\n\n`).join(""))); c.close(); } }));
 afterEach(() => vi.unstubAllGlobals());
 

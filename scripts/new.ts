@@ -3,7 +3,7 @@ import path from "node:path";
 import { CONTENT, loadContent } from "./content-lib";
 
 const arg = process.argv[2];
-if (!arg) { console.error("Dùng: npm run new -- toan-10/chuong-2/03-ham-bac-hai.md"); process.exit(1); }
+if (!arg) { console.error("Dùng: npm run new -- lop-10/toan/chuong-2/03-ham-bac-hai.md"); process.exit(1); }
 const rel = arg.replace(/^content\//, "");
 if (!/^[a-z0-9][a-z0-9/._-]*\.(md|html)$/.test(rel)) { console.error("Tên file chỉ dùng chữ thường không dấu, số, gạch ngang; đuôi .md hoặc .html"); process.exit(1); }
 const file = path.join(CONTENT, rel);

@@ -10,16 +10,18 @@ Mỗi bài tập là **một file** `.md` (Markdown) hoặc `.html` đặt trong
 ```
 content/
 ├─ _folder.yaml              # thông tin thư mục gốc (tuỳ chọn)
-├─ toan-10/
+├─ lop-10/                   # cấp 1: lớp
 │  ├─ _folder.yaml           # tên hiển thị, thứ tự, mô tả
-│  ├─ chuong-1-menh-de/
-│  │  ├─ 01-menh-de.md
-│  │  ├─ 02-tap-hop.html
-│  │  └─ assets/venn.png     # ảnh dùng trong bài, đường dẫn tương đối
-│  └─ chuong-2-ham-so/
+│  └─ toan/                  # cấp 2: môn học
+│     ├─ _folder.yaml
+│     └─ chuong-1-menh-de/   # cấp 3: chủ đề / chương / đề ôn tập
+│        ├─ 01-menh-de.md
+│        ├─ 02-tap-hop.html
+│        └─ assets/venn.png  # ảnh dùng trong bài, đường dẫn tương đối
 └─ _archive/                 # bản cũ của bài, do npm run bump tạo
 ```
 
+- Quy ước tổ chức: **lớp → môn học → chủ đề** (ví dụ `lop-4/toan/01-so-tu-nhien/`). Thư mục lồng được nhiều cấp tuỳ ý; cây bên trái và trang nhóm tự theo cấu trúc này.
 - Tên file và thư mục chỉ dùng **chữ thường không dấu, số và dấu gạch ngang**: `01-menh-de.md`. Tiền tố số quyết định thứ tự.
 - Thư mục `assets/` và file bắt đầu bằng `_` không được coi là bài tập.
 - Ảnh, file đính kèm dùng đường dẫn tương đối (`![](assets/venn.png)`); app tự đổi thành đường dẫn đúng.
@@ -218,7 +220,7 @@ interface ExerciseSDK {
 }
 ```
 
-SDK tự gắn class `ex-correct`, `ex-wrong` (và `ex-partial`) lên phần tử câu hỏi khi chấm, nên chỉ cần viết CSS cho các class đó. Câu `custom` dùng `equals` (so sánh JSON chính xác) hoặc để trống để giáo viên chấm tay. Ví dụ đầy đủ: `content/toan-10/chuong-1-menh-de/02-tap-hop.html`.
+SDK tự gắn class `ex-correct`, `ex-wrong` (và `ex-partial`) lên phần tử câu hỏi khi chấm, nên chỉ cần viết CSS cho các class đó. Câu `custom` dùng `equals` (so sánh JSON chính xác) hoặc để trống để giáo viên chấm tay. Ví dụ đầy đủ: `content/lop-10/toan/chuong-1-menh-de/02-tap-hop.html`.
 
 ## Tự kiểm tra và hiển thị đáp án
 
@@ -245,7 +247,7 @@ Không có backend nên mọi thứ được deploy đều công khai. Chọn `a
 | Lệnh | Việc làm |
 | --- | --- |
 | `npm run dev` | Xem trước, tự nạp lại; lỗi validate hiện ngay trên trang |
-| `npm run new -- toan-10/chuong-2/03-ham.md` | Tạo bài mới từ mẫu, tự sinh `id` |
+| `npm run new -- lop-10/toan/chuong-2/03-ham.md` | Tạo bài mới từ mẫu, tự sinh `id` |
 | `npm run check` | Chỉ validate `content/` |
 | `npm run bump -- content/<file>` | Lưu bản hiện tại vào `content/_archive/`, tăng `version` |
 | `npm run build` | Build đầy đủ vào `dist/` |
