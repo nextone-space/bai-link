@@ -10,8 +10,24 @@ import { Md } from "../components/Md";
 import { Tree } from "../components/Tree";
 import { ChatPanel } from "../components/ChatPanel";
 import type { Exercise, Submission } from "../engine/schema";
-import { attemptStatus, useAttempt } from "../lib/attempt";
+import { attemptStatus, readHistory, useAttempt } from "../lib/attempt";
 import { baseDir, loadExercise, parentPath, useAsync, useManifest, findFolder } from "../lib/content";
+
+function PastAttempts({ ex }: { ex: Exercise }) {
+  const list = readHistory(ex.id, ex.version);
+  if (!list.length) return null;
+  return (
+    <section className="panel" aria-label="Các lần làm trước">
+      <h2>Các lần làm trước</h2>
+      {list.map((h, i) => (
+        <details key={h.t1}>
+          <summary>Lần nộp lúc {fmtTime(h.t1)} · {h.answered}/{h.total} câu đã làm</summary>
+          <SubmitPanel payload={h.payload} submitTo={ex.submitTo} title={ex.title + (i ? ` (lần trước ${i + 1})` : " (lần trước)")} />
+        </details>
+      ))}
+    </section>
+  );
+}
 
 const FIELD_LABEL: Record<string, string> = { name: "Họ và tên", class: "Lớp", id: "Mã số", email: "Email", school: "Trường", group: "Nhóm" };
 const fieldLabel = (k: string) => FIELD_LABEL[k] ?? k;
@@ -41,6 +57,12 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
   const [view, setView] = useState<"work" | "submitted">(att.sub ? "submitted" : "work");
   const [err, setErr] = useState("");
   const submitted = !!att.sub;
+  const redo = () => {
+    const msg = submitted
+      ? "Làm lại bài từ đầu? Lần nộp hiện tại được giữ trong mục “Các lần làm trước”, em vẫn lấy lại được link."
+      : "Xoá toàn bộ câu trả lời đang làm để làm lại từ đầu?";
+    if (confirm(msg)) { reset(); nav(0); }
+  };
   const canCheck = ex.selfCheck && ex.questions.some((q) => q.answer);
   const dir = baseDir(ex.path);
   const siblings = folder?.children.filter((c) => c.type === "exercise") ?? [];
@@ -114,8 +136,9 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
           <div className="actions">
             <button type="button" className="btn" onClick={() => setView("work")}>Xem lại bài làm</button>
             <Link to={"/f/" + parentPath(ex.path)} className="btn ghost">Về danh sách bài</Link>
-            <button type="button" className="btn danger-t" onClick={() => { if (confirm("Xoá bài đã làm và link đã tạo để làm lại từ đầu?")) { reset(); nav(0); } }}>Làm lại từ đầu</button>
+            <button type="button" className="btn" onClick={redo}>↻ Làm lại bài</button>
           </div>
+          <PastAttempts ex={ex} />
         </main>
         {chat}
       </div>
@@ -164,6 +187,8 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
               </span>
             </div>
           )}
+          {!submitted && answeredCount > 0 && <div className="redo-row"><button type="button" className="btn ghost danger-t" onClick={redo}>↻ Xoá bài làm, làm lại từ đầu</button></div>}
+          {!submitted && <PastAttempts ex={ex} />}
           {!submitted && <div className="bottom-submit"><button type="button" className="btn primary big" onClick={submit}>Nộp bài ({answeredCount}/{ex.questions.length} câu đã làm)</button></div>}
           {submitted && <div className="bottom-submit"><button type="button" className="btn" onClick={() => setView("submitted")}>Quay lại link nộp bài</button></div>}
         </main>
