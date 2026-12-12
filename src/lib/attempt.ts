@@ -27,6 +27,10 @@ const histKey = (id: string, version: number) => `hist:${id}:v${version}`;
 export function readHistory(id: string, version: number): PastAttempt[] {
   try { const x = JSON.parse(localStorage.getItem(histKey(id, version)) ?? "[]"); return Array.isArray(x) ? x : []; } catch { return []; }
 }
+/** Xoá một lần (theo thời điểm nộp) hoặc toàn bộ lịch sử của bài. */
+export function deleteHistory(id: string, version: number, t1?: number) {
+  try { const rest = t1 === undefined ? [] : readHistory(id, version).filter((h) => h.t1 !== t1); if (rest.length) localStorage.setItem(histKey(id, version), JSON.stringify(rest)); else localStorage.removeItem(histKey(id, version)); } catch { /* bỏ qua */ }
+}
 function pushHistory(id: string, version: number, p: PastAttempt) {
   try { localStorage.setItem(histKey(id, version), JSON.stringify([p, ...readHistory(id, version)].slice(0, 10))); } catch { /* đầy bộ nhớ */ }
 }
