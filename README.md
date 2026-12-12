@@ -16,15 +16,24 @@ Website tĩnh, không backend: người dạy thêm file `.md` / `.html` vào `c
 
 ## Trang
 
-`/` và `/f/<thư-mục>` danh sách bài · `/ex/<đường-dẫn-file>` làm bài + nộp · `/r#<mã>` chấm một bài nộp · `/grade` chấm hàng loạt + xuất CSV · `/keys` nạp file đáp án riêng.
+`/` và `/f/<thư-mục>` danh sách bài · `/guide` **hướng dẫn soạn bài** · `/ex/<đường-dẫn-file>` làm bài + nộp · `/r#<mã>` chấm một bài nộp · `/grade` chấm hàng loạt + xuất CSV · `/keys` nạp file đáp án riêng.
 
-## Chuẩn file bài tập
+## Soạn bài
 
-Xem `content/` để có ví dụ đầy đủ: `toan-10/chuong-1-menh-de/01-menh-de.md` (đủ các loại câu), `02-tap-hop.html` (bài HTML + `exercise-sdk.js`), `kiem-tra/01-giua-ky.md` (`answerMode: private`).
+Hướng dẫn đầy đủ về định dạng bài học nằm ngay trong app tại **`/guide`** (nguồn: [`src/routes/guide.md`](src/routes/guide.md)). Sửa file đó để cập nhật trang hướng dẫn. Trang gồm: cấu trúc thư mục, front matter, 7 loại câu hỏi, bài HTML + SDK, tự kiểm tra, các mức bảo mật đáp án, quy trình `new` / `bump` / `build` và định dạng link nộp bài.
 
-- Markdown: front matter YAML (`id`, `version`, `title` bắt buộc) + khối `::::question{id=q1 type=single points=1}`. Loại: `single multi text number fill long code` (`custom` chỉ có ở bài HTML).
+Bắt đầu nhanh:
+
+1. `npm run new -- toan-10/chuong-2/01-bai-dau.md` tạo bài từ mẫu (hoặc đuôi `.html` cho bài HTML).
+2. `npm run dev`, mở bài và sửa; lỗi validate hiện ngay trên trang kèm số dòng.
+3. `npm run build` rồi deploy `dist/`.
+
+Tóm tắt nhanh:
+
+- Markdown: front matter YAML (`id`, `version`, `title` bắt buộc) + khối `::::question{id=q1 type=single points=1}`. Loại câu: `single multi text number fill long code` (`custom` chỉ có ở bài HTML).
 - `answerMode`: `public` (mặc định) · `hashed` (đáp án băm SHA-256, lời giải bị gỡ) · `private` (build gỡ đáp án ra `answer-keys/`, không deploy).
-- Sửa câu hỏi/đáp án thì phải `npm run bump`; build cảnh báo nếu hash đổi mà version giữ nguyên.
+- Sửa câu hỏi/đáp án sau khi đã giao bài thì chạy `npm run bump -- content/<file>` *trước khi sửa* để giữ bản cũ cho việc chấm; build cảnh báo nếu nội dung đổi mà `version` giữ nguyên.
+- Ví dụ mẫu trong `content/`: `01-menh-de.md` (đủ loại câu), `02-tap-hop.html` (bài HTML + `exercise-sdk.js`), `kiem-tra/01-giua-ky.md` (`answerMode: private`).
 
 ## Triển khai
 
