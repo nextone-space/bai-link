@@ -7,6 +7,7 @@ import { SubmitPanel } from "../components/SubmitPanel";
 import { encodeSubmission } from "../engine/codec";
 import { fmtScore, grade, isBlank, type GradeResult } from "../engine/grade";
 import { Md } from "../components/Md";
+import { ChatPanel } from "../components/ChatPanel";
 import type { Exercise, Submission } from "../engine/schema";
 import { attemptStatus, useAttempt } from "../lib/attempt";
 import { baseDir, loadExercise, parentPath, useAsync, useManifest, findFolder } from "../lib/content";
@@ -87,6 +88,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
     </Header>
   );
 
+  const chat = <ChatPanel ex={ex} answers={att.a} submitted={submitted} />;
   if (view === "submitted" && att.sub) {
     const link = res;
     return (
@@ -113,6 +115,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
             <button type="button" className="btn danger-t" onClick={() => { if (confirm("Xoá bài đã làm và link đã tạo để làm lại từ đầu?")) { reset(); nav(0); } }}>Làm lại từ đầu</button>
           </div>
         </main>
+        {chat}
       </div>
     );
   }
@@ -177,6 +180,7 @@ function Work({ ex, folder }: { ex: Exercise; folder: ReturnType<typeof findFold
           {submitted && <div className="bottom-submit"><button type="button" className="btn" onClick={() => setView("submitted")}>Quay lại link nộp bài</button></div>}
         </main>
       </div>
+      {chat}
     </div>
   );
 }
