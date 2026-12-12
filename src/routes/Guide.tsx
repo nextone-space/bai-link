@@ -36,7 +36,7 @@ export default function Guide() {
   };
   return (
     <div className="page">
-      <Header><div className="grow" /><Link to="/" className="btn">Về danh sách bài</Link></Header>
+      <Header><div className="grow" /><Link to="/check" className="btn">Kiểm tra file &amp; bài mẫu</Link><Link to="/" className="btn">Về danh sách bài</Link></Header>
       <main className="main guide">
         <div className="title-block">
           <h1>Hướng dẫn soạn bài</h1>
@@ -52,7 +52,7 @@ export default function Guide() {
             <button type="button" className="btn" onClick={async () => say((await copy(promptFor(rawUrl))) ? "Đã sao chép prompt mẫu, dán vào ChatGPT / Claude" : "Không sao chép được")}>Sao chép prompt mẫu</button>
           </div>
           <div className="toast" role="status">{toast}</div>
-          <p className="muted small">Sau khi AI trả file <code>.md</code>, đặt vào thư mục tương ứng trong <code>content/</code>, chạy <code>npm run check</code> để kiểm tra, rồi deploy. Hãy đọc lại đề và đáp án trước khi giao cho người học.</p>
+          <p className="muted small">Sau khi AI trả file <code>.md</code>, tải lên trang <Link to="/check">Kiểm tra file bài</Link> để soát lỗi và xem thử (có cả bài mẫu để tải về), rồi đặt vào thư mục tương ứng trong <code>content/</code>, chạy <code>npm run check</code>, rồi deploy. Hãy đọc lại đề và đáp án trước khi giao cho người học.</p>
         </section>
         {loading && <p className="muted">Đang tải…</p>}
         {error && <Msg kind="error">Không tải được hướng dẫn ({String(error.message)}).</Msg>}

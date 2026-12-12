@@ -26,6 +26,7 @@ export const TeacherNav = () => (
     <NavLink to="/grade">Chấm hàng loạt</NavLink>
     <NavLink to="/keys">File đáp án riêng</NavLink>
     <NavLink to="/guide">Hướng dẫn soạn bài</NavLink>
+    <NavLink to="/check">Kiểm tra file bài</NavLink>
   </nav>
 );
 

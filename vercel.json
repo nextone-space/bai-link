@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/((?!exercises/|assets/|exercise-sdk.js|favicon.svg|guide.md).*)", "destination": "/index.html" }
+    { "source": "/((?!exercises/|assets/|exercise-sdk.js|favicon.svg|guide.md|samples/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
